@@ -83,14 +83,19 @@ Inside the workspace root folder, use `colcon build` tool. LabBot computer has 4
 export MAKEFLAGS="-j2"
 colcon build --symlink-install --parallel-workers 1
 ```
+On remote station it is enough to build packages used by Rviz2 and teleoperation:
+```
+colcon build --symlink-install --packages-select labbot_interfaces labbot_package
+```
 
 # Environment variables
-LabBot and remote station must use the same ROS domain and Fast DDS transport (LARGE_DATA is required for camera images over WiFi). Script ``scripts/labbot_env.sh`` sources ROS2 and the workspace and sets both variables:
+LabBot and remote station must use the same ROS domain and Fast DDS transport (LARGE_DATA is required for camera images over WiFi). Script ``scripts/labbot_env.sh`` (run after building the workspace) sources ROS2 and the workspace and sets both variables. In every new terminal, before any `ros2` command:
 ```
-echo "source ~/labbot_ws/scripts/labbot_env.sh" >> ~/.bashrc
-source ~/.bashrc
+source ~/labbot_ws/scripts/labbot_env.sh
 ros2 daemon stop
 ```
+`ros2 daemon stop` is needed once per session – a daemon started without these variables keeps running and hides LabBot topics.
+
 To allow **joy** on remote station to read the gamepad, user must be in the `input` group (log in again after the command):
 ```
 sudo usermod -aG input $USER
