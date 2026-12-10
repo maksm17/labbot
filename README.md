@@ -111,16 +111,22 @@ This launch file is started automatically with system initialization. In order t
 - **depthimage_to_laserscan** -- converting camera data to **LaserScan**
 - **slam_toolbox** -- generating environment map in real time, SLAM config is located in ``labbot_package/config/slam_config.yaml``
 
-To start it manually (stop the service first):
+The driver is started by **labbot_drivers.service**, so in normal use nothing has to be launched manually. After LabBot power-on, the STM32 board must connect after micro-ROS agent is running: about 10 s after the system start press **RESET** on the board. To check if the driver works (on LabBot or remote station):
+```
+systemctl status labbot_drivers.service --no-pager
+ros2 daemon stop
+ros2 topic list
+sleep 5
+ros2 topic list
+ros2 topic hz /odom
+```
+The first `ros2 topic list` after `ros2 daemon stop` may be incomplete, the second one should show all topics.
+
+Manual start is meant only for debugging (stop the service first, press **RESET** on the board after the start, and start the service again when finished):
 ```
 sudo systemctl stop labbot_drivers.service
 ros2 launch labbot_package local_start_drivers.launch.xml
-```
-STM32 board must connect after micro-ROS agent is running: about 10 s after the driver start press **RESET** on the board. To check if the driver works:
-```
-ros2 daemon stop
-ros2 node list
-ros2 topic hz /odom
+sudo systemctl start labbot_drivers.service
 ```
 
 # Start LabBot navigation type locally
